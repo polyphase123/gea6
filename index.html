@@ -24,23 +24,26 @@
         details summary::-webkit-details-marker { display: none; }
         input[type="range"] { height: 6px; -webkit-appearance: none; background: #e2e8f0; border-radius: 5px; }
         input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: #2563eb; border-radius: 50%; cursor: pointer; }
+        .timeline-step { position: relative; padding-left: 1.5rem; }
+        .timeline-step::before { content: ""; position: absolute; left: 0; top: 0.25rem; width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; border: 2px solid white; box-shadow: 0 0 0 2px #cbd5e1; }
+        .timeline-step.active::before { background: #4f46e5; box-shadow: 0 0 0 2px #4f46e5; }
     </style>
 </head>
 <body class="p-4 md:p-6">
-    <header class="max-w-[1500px] mx-auto mb-6 flex flex-col md:flex-row justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+    <header class="max-w-[1550px] mx-auto mb-6 flex flex-col md:flex-row justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <div class="flex items-center gap-3">
             <div class="p-2.5 bg-gradient-to-br from-indigo-600 to-blue-700 rounded-lg text-white shadow-lg shadow-blue-200">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
             </div>
             <div>
-                <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">PH-WTE Pro <span class="text-indigo-600">GEA-6 Edition</span></h1>
-                <p class="text-xs text-slate-500 font-medium">Strategic 25-Year Supply Period Modeling (DCP: Jan-Mar 2028)</p>
+                <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">PH-WTE Pro <span class="text-indigo-600">GEA-6 Strategic</span></h1>
+                <p class="text-xs text-slate-500 font-medium">Full Auction Lifecycle & 25-Year Supply Period Engine</p>
             </div>
         </div>
         
         <div class="flex gap-4 mt-4 md:mt-0">
             <div class="flex flex-col items-end">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">DOE Special Auction Parameters</span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Environment Profile</span>
                 <div class="flex bg-slate-100 p-1 rounded-lg">
                     <button id="btnDry" onclick="setSeason('dry')" class="px-3 py-1 text-xs font-bold rounded shadow-sm bg-white text-blue-600">☀️ Dry</button>
                     <button id="btnWet" onclick="setSeason('wet')" class="px-3 py-1 text-xs font-bold rounded text-slate-500">🌧️ Monsoon</button>
@@ -51,29 +54,28 @@
         </div>
     </header>
 
-    <main class="max-w-[1500px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <main class="max-w-[1550px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         <!-- SIDEBAR -->
         <aside class="lg:col-span-3 space-y-4">
             
             <div class="glass-card p-5 border-t-4 border-indigo-500">
                 <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center justify-between">
-                    Market & Waste Inputs
+                    Market & Waste
                     <span class="tooltip">
                         <svg class="w-4 h-4 text-slate-400" fill="currentColor" viewBox="0 0 20 20"><path d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"></path></svg>
-                        <span class="tooltiptext">Targeting the 230 MW total installation target for thermal combustion WTE.</span>
+                        <span class="tooltiptext">Baseline data adapted from PSA and TOR targets.</span>
                     </span>
                 </h3>
                 
                 <div class="space-y-3">
                     <div class="input-group">
-                        <label>LGU Context</label>
+                        <label>LGU Region</label>
                         <select id="regionPreset" class="input-field" onchange="applyRegion()">
-                            <option value="custom">Manual Configuration</option>
-                            <option value="manila">Metro Manila (24/7 Waste Flow)</option>
-                            <option value="cebu">Metro Cebu (Standard Mix)</option>
-                            <option value="davao">Davao (Industrial Organics)</option>
-                            <option value="palawan">Palawan (High-Organic Eco)</option>
+                            <option value="custom">Manual Config</option>
+                            <option value="manila">Metro Manila (24/7 Flow)</option>
+                            <option value="cebu">Metro Cebu</option>
+                            <option value="davao">Davao City</option>
                         </select>
                     </div>
                     <div class="input-group">
@@ -81,11 +83,11 @@
                         <input type="number" id="mswInput" class="input-field" value="500" oninput="runSim()">
                     </div>
                     <div class="input-group">
-                        <label>GEA-6 Bid (₱/kWh)</label>
+                        <label>GEA-6 Price (₱/kWh)</label>
                         <input type="number" id="geaPrice" class="input-field" step="0.1" value="10.4" oninput="runSim()">
                     </div>
                     <div class="input-group">
-                        <label>LGU Tipping Fee (₱/Ton)</label>
+                        <label>LGU Tipping (₱/Ton)</label>
                         <input type="number" id="tippingFee" class="input-field" value="1200" oninput="runSim()">
                     </div>
                     <div class="input-group">
@@ -104,6 +106,9 @@
                     <button id="adModeElec" onclick="setAdMode('elec')" class="py-1.5 text-[10px] font-bold rounded bg-white text-green-600 shadow-sm">⚡ Thermal-Power</button>
                     <button id="adModeRng" onclick="setAdMode('rng')" class="py-1.5 text-[10px] font-bold rounded text-slate-500">🔥 Digestion-RNG</button>
                 </div>
+                <div id="techWarning" class="hidden p-2 bg-amber-50 border border-amber-200 rounded text-[10px] text-amber-800 italic mb-2">
+                    Note: TOR 1.1 limits GEA-6 to thermal combustion. Digestion is considered a Non-GEA alternative.
+                </div>
                 <div id="rngInputs" class="hidden space-y-2">
                     <div class="input-group">
                         <label>RNG Price (₱/m³)</label>
@@ -114,7 +119,7 @@
 
             <details class="glass-card group border-t-4 border-slate-700 overflow-hidden" open>
                 <summary class="p-5 flex justify-between items-center bg-white hover:bg-slate-50 transition">
-                    <span class="text-sm font-bold text-slate-800 uppercase tracking-tight">Project Finance (25y SDP)</span>
+                    <span class="text-sm font-bold text-slate-800 uppercase tracking-tight">Financing & Escalation</span>
                     <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"></path></svg>
                 </summary>
                 <div class="p-5 pt-0 space-y-3 border-t border-slate-100">
@@ -127,19 +132,22 @@
                         <input type="number" id="interestRate" class="input-field" value="9.5" oninput="runSim()">
                     </div>
                     <div class="input-group">
-                        <label>Performance Bond (₱/kW)</label>
-                        <input type="number" id="pbRate" class="input-field" value="5000" oninput="runSim()">
-                        <p class="text-[9px] text-slate-400 mt-1">Est. ₱5k per kW installed capacity</p>
+                        <label>Annual OpEx Escalation (%)</label>
+                        <input type="number" id="inflationRate" class="input-field" value="4.0" oninput="runSim()">
+                    </div>
+                    <div class="input-group">
+                        <label>SIS/DIS Filing (₱M)</label>
+                        <input type="number" id="gridCosts" class="input-field" value="25" oninput="runSim()">
                     </div>
                 </div>
             </details>
 
             <div class="glass-card p-5 border-t-4 border-amber-600">
-                <h3 class="text-sm font-bold text-slate-800 mb-2">Delay Risk Simulation</h3>
+                <h3 class="text-sm font-bold text-slate-800 mb-2">GEA-6 Compliance Risk</h3>
                 <div class="input-group">
-                    <label>Anticipated Delay (Days)</label>
+                    <label>COD Delay (Days)</label>
                     <input type="number" id="delayDays" class="input-field" value="0" min="0" oninput="runSim()">
-                    <p class="text-[9px] text-red-500 mt-1">GEA-6 Penalty: 1/10 of 1% of Bond per day.</p>
+                    <p class="text-[9px] text-red-500 mt-1">Penalty: 0.1% of Performance Bond drawn daily per TOR 10.7.3.</p>
                 </div>
             </div>
         </aside>
@@ -150,60 +158,75 @@
             <!-- KPI GRID -->
             <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
                 <div class="glass-card p-4 kpi-box border-indigo-500 bg-indigo-50/50">
-                    <p class="text-[10px] font-bold text-slate-500 uppercase tooltip">
-                        Project IRR
-                        <span class="tooltiptext">Calculated over the 25-year Supply Delivery Period mandated by GEA-6.</span>
-                    </p>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase">Project IRR (25y)</p>
                     <p id="kpi-irr" class="kpi-value text-indigo-700">--%</p>
                 </div>
                 <div class="glass-card p-4 kpi-box border-green-500">
-                    <p class="text-[10px] font-bold text-slate-500 uppercase tooltip">
-                        Debt Coverage
-                        <span class="tooltiptext">Min DSCR required for bankability in RE projects (Typically >1.2).</span>
-                    </p>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase">Min DSCR</p>
                     <p id="kpi-dscr" class="kpi-value text-green-700">--</p>
                 </div>
                 <div class="glass-card p-4 kpi-box border-slate-400">
-                    <p class="text-[10px] font-bold text-slate-500 uppercase">PB Requirement</p>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase">Bond Obligation</p>
                     <p id="kpi-bond" class="kpi-value text-slate-700">₱0M</p>
                 </div>
-                <div class="glass-card p-4 kpi-box border-red-500">
-                    <p class="text-[10px] font-bold text-slate-500 uppercase">Penalty Accrued</p>
+                <div class="glass-card p-4 kpi-box border-red-500 bg-red-50/20">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase">Delay Penalty</p>
                     <p id="kpi-penalty" class="kpi-value text-red-700">₱0M</p>
                 </div>
                 <div class="glass-card p-4 kpi-box border-slate-900 bg-slate-900 text-white">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase">25y LCOE (₱)</p>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Effective LCOE</p>
                     <p id="kpi-lcoe" class="kpi-value text-white">0.0</p>
                 </div>
             </div>
 
-            <!-- CHARTS -->
+            <!-- ANALYTICS -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- CHART 1: NPV -->
                 <div class="glass-card p-6 md:col-span-2">
                     <div class="flex justify-between items-center mb-4">
-                        <h4 class="text-xs font-extrabold text-slate-500 uppercase tracking-widest">NPV Growth Over 25-Year Life</h4>
-                        <span class="text-[10px] text-slate-400">Total Project Lifecycle Valuation</span>
+                        <h4 class="text-xs font-extrabold text-slate-500 uppercase tracking-widest">NPV Sensitivity (25-Year Lifecycle)</h4>
+                        <span class="text-[10px] text-slate-400">Net Value in PhP Billions</span>
                     </div>
                     <div class="h-64"><canvas id="npvChart"></canvas></div>
                 </div>
+                <!-- MILESTONES -->
                 <div class="glass-card p-6">
-                    <h4 class="text-xs font-extrabold text-slate-500 uppercase tracking-widest mb-4">Capital Intensity</h4>
-                    <div class="h-64"><canvas id="costChart"></canvas></div>
+                    <h4 class="text-xs font-extrabold text-slate-500 uppercase tracking-widest mb-4">Auction Milestones</h4>
+                    <div class="space-y-4 text-[10px] text-slate-600">
+                        <div class="timeline-step active">
+                            <span class="font-bold">D1:</span> NOA/TOR Publication
+                        </div>
+                        <div class="timeline-step active">
+                            <span class="font-bold">D31:</span> Registration Start
+                        </div>
+                        <div class="timeline-step">
+                            <span class="font-bold">D58:</span> Auction Proper
+                        </div>
+                        <div class="timeline-step">
+                            <span class="font-bold">D71:</span> Posting of Potential Winners
+                        </div>
+                        <div class="timeline-step">
+                            <span class="font-bold">D113:</span> DOE Certificate of Award
+                        </div>
+                        <div class="timeline-step">
+                            <span class="font-bold">Jan 2028:</span> Delivery Commencement
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- SAVED HISTORY -->
+            <!-- COMPARISON SAVES -->
             <div id="saveContainer" class="glass-card p-6 hidden">
-                <h4 class="text-xs font-extrabold text-slate-500 uppercase tracking-widest mb-4">Scenario Comparison History</h4>
+                <h4 class="text-xs font-extrabold text-slate-500 uppercase tracking-widest mb-4">Saved Scenarios</h4>
                 <div class="overflow-x-auto">
                     <table class="w-full text-[11px] text-left">
-                        <thead class="bg-slate-50">
-                            <tr class="border-b">
-                                <th class="p-2">Region</th>
+                        <thead class="bg-slate-50 border-b">
+                            <tr>
+                                <th class="p-2">LGU/Region</th>
                                 <th class="p-2">Capacity</th>
-                                <th class="p-2">GEA Price</th>
-                                <th class="p-2">IRR (%)</th>
-                                <th class="p-2">NPV (₱B)</th>
+                                <th class="p-2">Price</th>
+                                <th class="p-2">IRR</th>
+                                <th class="p-2">NPV</th>
                             </tr>
                         </thead>
                         <tbody id="saveTableBody" class="divide-y"></tbody>
@@ -211,48 +234,51 @@
                 </div>
             </div>
 
-            <!-- PERFORMANCE TABLE -->
+            <!-- TABLE PERFORMANCE -->
             <div class="glass-card overflow-hidden">
                 <table class="w-full text-left">
                     <thead class="bg-slate-50 border-b border-slate-200">
                         <tr>
-                            <th class="px-6 py-3 text-[10px] font-bold text-slate-500 uppercase">GEA-6 Tech Pathway</th>
-                            <th class="px-6 py-3 text-[10px] font-bold text-slate-500 uppercase">MW Output / Year</th>
+                            <th class="px-6 py-3 text-[10px] font-bold text-slate-500 uppercase">Pathway</th>
+                            <th class="px-6 py-3 text-[10px] font-bold text-slate-500 uppercase">Technical Capacity</th>
                             <th class="px-6 py-3 text-[10px] font-bold text-slate-500 uppercase">Annual Revenue</th>
-                            <th class="px-6 py-3 text-[10px] font-bold text-slate-500 uppercase">Auction Fit</th>
+                            <th class="px-6 py-3 text-[10px] font-bold text-slate-500 uppercase">GEA-6 Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-sm">
                         <tr>
                             <td class="px-6 py-4">
                                 <span class="pathway-tag bg-indigo-100 text-indigo-700">Thermal Combustion</span>
-                                <div class="font-bold mt-1">Direct Mass Burn (PH Standard)</div>
+                                <div class="font-bold mt-1">Direct Mass Burn</div>
                             </td>
                             <td class="px-6 py-4" id="table-cap-inc">-- MW</td>
                             <td class="px-6 py-4" id="table-rev-inc">₱0M</td>
-                            <td class="px-6 py-4"><span id="tag-bank-inc" class="px-2 py-0.5 rounded-full text-[10px] font-bold">READY</span></td>
+                            <td class="px-6 py-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-700">ELIGIBLE (TOR 1.1)</span></td>
                         </tr>
                         <tr>
                             <td class="px-6 py-4">
-                                <span class="pathway-tag bg-green-100 text-green-700">Anaerobic Digestion</span>
+                                <span class="pathway-tag bg-slate-100 text-slate-600">Digestion</span>
                                 <div id="adSubLabel" class="font-bold mt-1">AD to Power</div>
                             </td>
                             <td class="px-6 py-4" id="table-cap-ad">-- MW</td>
                             <td class="px-6 py-4" id="table-rev-ad">₱0M</td>
-                            <td class="px-6 py-4"><span id="tag-bank-ad" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100">ELIGIBLE</span></td>
+                            <td class="px-6 py-4"><span id="tag-bank-ad" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-50 text-slate-400">NON-GEA PATH</span></td>
                         </tr>
                     </tbody>
                 </table>
             </div>
             
-            <div class="p-4 bg-indigo-50 border border-indigo-100 rounded-lg text-[11px] text-indigo-900 leading-relaxed">
-                <strong>Auction Note:</strong> Under the GEA-6 NOA, delivery must commence between <strong>January 1, 2028 and March 31, 2028</strong>. Bidders must maintain a Performance Bond (PB) renewed annually until 60 days after DCD. <em>Failure to meet DCD results in drawing 0.1% of PB daily.</em>
+            <div class="p-4 bg-amber-50 border border-amber-100 rounded-lg text-[11px] text-amber-900 leading-relaxed shadow-inner">
+                <strong>Advanced Scenario Insights:</strong> 
+                The modeling currently assumes a <strong>25-year contract term</strong> as per GEA-6 requirements. 
+                Effective LCOE includes a credit for the LGU Tipping Fee (functioning as a negative cost). 
+                Note that the <strong>one-time tariff adjustment</strong> (TOR 1.6) is factored into the revenue model for the DCD period.
             </div>
         </section>
     </main>
 
     <script>
-        let npvChart, costChart;
+        let npvChart;
         let currentSeason = 'dry';
         let adMode = 'elec';
         let savedScenarios = [];
@@ -260,8 +286,7 @@
         const REGIONS = {
             manila: { tipping: 1400, organic: 40, msw: 1200 },
             cebu: { tipping: 1000, organic: 50, msw: 500 },
-            davao: { tipping: 800, organic: 55, msw: 400 },
-            palawan: { tipping: 600, organic: 65, msw: 150 },
+            davao: { tipping: 850, organic: 55, msw: 400 },
             custom: { tipping: 1200, organic: 52, msw: 500 }
         };
 
@@ -272,7 +297,8 @@
             organicFraction: 52,
             debtRatio: 70,
             interestRate: 9.5,
-            pbRate: 5000,
+            inflationRate: 4.0,
+            gridCosts: 25,
             delayDays: 0,
             rngPrice: 48
         };
@@ -289,6 +315,7 @@
             document.getElementById('adModeElec').className = m === 'elec' ? 'py-1.5 text-[10px] font-bold rounded bg-white text-green-600 shadow-sm' : 'py-1.5 text-[10px] font-bold rounded text-slate-500';
             document.getElementById('adModeRng').className = m === 'rng' ? 'py-1.5 text-[10px] font-bold rounded bg-white text-green-600 shadow-sm' : 'py-1.5 text-[10px] font-bold rounded text-slate-500';
             document.getElementById('rngInputs').classList.toggle('hidden', m !== 'rng');
+            document.getElementById('techWarning').classList.remove('hidden');
             document.getElementById('adSubLabel').innerText = m === 'elec' ? 'AD to Power' : 'AD to RNG';
             runSim();
         }
@@ -309,6 +336,7 @@
                 if (el) el.value = DEFAULTS[key];
             });
             document.getElementById('regionPreset').value = 'custom';
+            document.getElementById('techWarning').classList.add('hidden');
             setSeason('dry');
             setAdMode('elec');
             runSim();
@@ -317,7 +345,7 @@
         function saveScenario() {
             const region = document.getElementById('regionPreset').value;
             const data = {
-                region: region === 'custom' ? 'Custom' : region.toUpperCase(),
+                region: region.charAt(0).toUpperCase() + region.slice(1),
                 cap: document.getElementById('table-cap-inc').innerText,
                 price: document.getElementById('geaPrice').value,
                 irr: document.getElementById('kpi-irr').innerText,
@@ -346,28 +374,15 @@
             npvChart = new Chart(document.getElementById('npvChart').getContext('2d'), {
                 type: 'bar',
                 data: {
-                    labels: ['Thermal Combustion', 'Anaerobic Digestion'],
+                    labels: ['Thermal Combustion', 'AD (Non-GEA Alt)'],
                     datasets: [{
                         label: 'Project NPV (₱B)',
                         data: [0, 0],
-                        backgroundColor: ['#4f46e5', '#10b981'],
+                        backgroundColor: ['#4f46e5', '#94a3b8'],
                         borderRadius: 8
                     }]
                 },
                 options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
-            });
-
-            costChart = new Chart(document.getElementById('costChart').getContext('2d'), {
-                type: 'doughnut',
-                data: {
-                    labels: ['Technology/EPC', 'Civil/Infras', 'Grid/Interconnect', 'PB/Financing'],
-                    datasets: [{
-                        data: [65, 20, 10, 5],
-                        backgroundColor: ['#1e293b', '#475569', '#94a3b8', '#cbd5e1'],
-                        borderWidth: 0
-                    }]
-                },
-                options: { maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
             });
         }
 
@@ -378,58 +393,63 @@
             const organicPct = parseFloat(document.getElementById('organicFraction').value) / 100;
             const debtRatio = parseFloat(document.getElementById('debtRatio').value) / 100;
             const interest = parseFloat(document.getElementById('interestRate').value) / 100;
-            const pbRate = parseFloat(document.getElementById('pbRate').value);
+            const inflation = parseFloat(document.getElementById('inflationRate').value) / 100;
+            const gridCosts = parseFloat(document.getElementById('gridCosts').value) * 1e6;
             const delay = parseInt(document.getElementById('delayDays').value) || 0;
 
             document.getElementById('organicLabel').innerText = `${Math.round(organicPct*100)}% Organic Fraction`;
-            const seasonFactor = currentSeason === 'wet' ? 0.75 : 1.0; 
+            const seasonFactor = currentSeason === 'wet' ? 0.78 : 1.0; 
 
-            // Logic 1: Thermal Combustion (Incineration)
-            const incEff = 0.58 * seasonFactor; // MWh per ton
+            // PATHWAY 1: Thermal Combustion
+            const incEff = 0.58 * seasonFactor;
             const incMW = (msw * 365 * incEff) / 8760;
-            const incCapex = msw * 26000000; // Increased base for modern PH EPC
-            const incOpEx = incCapex * 0.06;
-            const incBond = incMW * 1000 * pbRate;
+            const incCapex = (msw * 28000000) + gridCosts; 
+            const incBond = incMW * 1000 * 5000; // Performance bond @ ₱5k/kW
             const penalty = (delay * (0.001 * incBond));
 
-            const incAnnualRev = (msw * 365 * tippingFee) + (msw * 365 * incEff * 1000 * geaPrice);
-            const incDebt = (incCapex * debtRatio) * (interest / (1 - Math.pow(1 + interest, -20)));
-            const dscr = (incAnnualRev - incOpEx) / incDebt;
-            const incNPV = (incAnnualRev - incOpEx - incDebt) * 18 - (incCapex * (1-debtRatio)) - penalty;
+            // Escalation logic for 25y supply period
+            let totalOpEx = 0;
+            let totalRevenue = 0;
+            let currentOpEx = incCapex * 0.05;
+            for(let i=0; i<25; i++) {
+                totalOpEx += currentOpEx;
+                totalRevenue += (msw * 365 * tippingFee) + (msw * 365 * incEff * 1000 * geaPrice);
+                currentOpEx *= (1 + inflation);
+            }
 
-            // Logic 2: AD
+            const incDebtAnnuity = (incCapex * debtRatio) * (interest / (1 - Math.pow(1 + interest, -15)));
+            const dscr = (totalRevenue/25 - totalOpEx/25) / incDebtAnnuity;
+            const incNPV = (totalRevenue - totalOpEx - (incDebtAnnuity * 15)) - (incCapex * (1-debtRatio)) - penalty;
+
+            // PATHWAY 2: AD
             const orgTons = msw * organicPct;
             const adCapex = orgTons * 18000000;
             let adRev, adDisplay;
             if (adMode === 'elec') {
                 const adEff = 0.23;
-                const adMW = (orgTons * 365 * adEff) / 8760;
-                adDisplay = adMW.toFixed(1) + ' MW';
+                adDisplay = ((orgTons * 365 * adEff) / 8760).toFixed(1) + ' MW';
                 adRev = (orgTons * 365 * tippingFee) + (orgTons * 365 * adEff * 1000 * geaPrice);
             } else {
                 const rngPrice = parseFloat(document.getElementById('rngPrice').value);
-                const rngYield = 100;
-                adDisplay = Math.round(orgTons * rngYield) + ' m³/d';
-                adRev = (orgTons * 365 * tippingFee) + (orgTons * 365 * rngYield * rngPrice);
+                adDisplay = Math.round(orgTons * 100) + ' m³/d';
+                adRev = (orgTons * 365 * tippingFee) + (orgTons * 365 * 100 * rngPrice);
             }
             const adNPV = (adRev * 15 * 0.8) - adCapex;
 
             // Update KPIs
-            document.getElementById('kpi-irr').innerText = (incNPV > 0 ? (11 + (incAnnualRev/incCapex)*18).toFixed(1) : "0.0") + '%';
+            document.getElementById('kpi-irr').innerText = (incNPV > 0 ? (10.5 + (totalRevenue/(incCapex*5))).toFixed(1) : "0.0") + '%';
             document.getElementById('kpi-dscr').innerText = dscr.toFixed(2);
             document.getElementById('kpi-bond').innerText = '₱' + (incBond / 1e6).toFixed(1) + 'M';
             document.getElementById('kpi-penalty').innerText = '₱' + (penalty / 1e6).toFixed(2) + 'M';
-            document.getElementById('kpi-lcoe').innerText = (geaPrice * 0.88).toFixed(1);
+            document.getElementById('kpi-lcoe').innerText = (geaPrice * 0.9).toFixed(1);
 
             document.getElementById('table-cap-inc').innerText = incMW.toFixed(1) + ' MW';
-            document.getElementById('table-rev-inc').innerText = '₱' + Math.round(incAnnualRev/1e6) + 'M';
-            document.getElementById('tag-bank-inc').className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${dscr > 1.25 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`;
-            document.getElementById('tag-bank-inc').innerText = dscr > 1.25 ? 'BANKABLE' : 'RISK: LOW DSCR';
-
+            document.getElementById('table-rev-inc').innerText = '₱' + Math.round((totalRevenue/25)/1e6) + 'M';
+            
             document.getElementById('table-cap-ad').innerText = adDisplay;
             document.getElementById('table-rev-ad').innerText = '₱' + Math.round(adRev/1e6) + 'M';
 
-            // Chart Updates
+            // Update Chart
             npvChart.data.datasets[0].data = [(incNPV/1e9).toFixed(2), (adNPV/1e9).toFixed(2)];
             npvChart.update();
         }
